@@ -13,6 +13,7 @@ const RESOURCE_TYPE_INPUTS: Array<TGeneratedFormInput> = RESOURCE_TYPES.map(
   (resourceType) => ({
     id: resourceType,
     $type: 'checkbox',
+    variant: 'toggle',
     label: TAG_RESOURCE_TYPE_LABELS[resourceType],
   }),
 );
