@@ -1,6 +1,7 @@
 'use client';
 
 import type React from 'react';
+import TagBadges from '@/components/apps/material-tracing/tag/TagBadges.component';
 import LinkListItem from '@/components/universals/list/LinkListItem';
 import List from '@/components/universals/list/List';
 import PaginationFetcherComponent from '@/components/universals/pagination/PaginationFetcher.component';
@@ -22,9 +23,11 @@ type PartsListProps = {
     take: number;
     search?: string;
     partTypeId?: string;
+    tags?: Array<string>;
   }) => Promise<TPaginationResult<PartWithUrl>>;
   search?: string;
   partTypeId?: string;
+  tags?: Array<string>;
 };
 
 const PartsList: React.FunctionComponent<PartsListProps> = ({
@@ -34,6 +37,7 @@ const PartsList: React.FunctionComponent<PartsListProps> = ({
   className,
   search,
   partTypeId,
+  tags,
 }) => {
   const initialData: PaginationResultType<PartWithUrl> = {
     items: initialParts,
@@ -50,6 +54,7 @@ const PartsList: React.FunctionComponent<PartsListProps> = ({
     take: number;
     search?: string;
     partTypeId?: string;
+    tags?: Array<string>;
   }): Promise<PaginationResultType<PartWithUrl>> => {
     const result = await fetchParts(options);
 
@@ -64,14 +69,18 @@ const PartsList: React.FunctionComponent<PartsListProps> = ({
       className={className}
       initialData={initialData}
       getData={getData}
-      query={{ search, partTypeId }}
-      resetDependencies={[search, partTypeId]}
+      query={{ search, partTypeId, tags }}
+      resetDependencies={[search, partTypeId, tags?.join('|')]}
       loadingText="Loading parts..."
     >
       {(data) => (
         <List className={styles.list}>
           {data.items.map((part) => (
-            <LinkListItem key={part.id} href={part.url}>
+            <LinkListItem
+              key={part.id}
+              href={part.url}
+              right={<TagBadges tags={part.tags} />}
+            >
               {part.name}
             </LinkListItem>
           ))}

@@ -14,8 +14,12 @@ export async function loadPaginatedPartsAction(options?: {
   take?: number;
   search?: string;
   partTypeId?: string;
+  tags?: Array<string>;
 }): Promise<TPaginationResult<PartWithUrl>> {
-  const partsResult = await partService.listParts(options);
+  const partsResult = await partService.listParts({
+    ...options,
+    includeTags: true,
+  });
 
   // Add URLs to each part
   const partsWithUrls = await Promise.all(

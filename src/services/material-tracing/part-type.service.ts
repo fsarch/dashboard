@@ -1,4 +1,5 @@
 import type { TPartType } from '@/services/material-tracing/part-type.type';
+import { appendTagListParams } from '@/services/material-tracing/tag.utils';
 import { fetchService } from '@/utils/fetchService';
 import type { TPaginationResult } from './pagination.type';
 
@@ -7,6 +8,8 @@ const listPartTypes = async (options?: {
   take?: number;
   isArchived?: boolean;
   search?: string;
+  tags?: Array<string>;
+  includeTags?: boolean;
 }): Promise<TPaginationResult<TPartType>> => {
   const url = new URL('/v1/part-types', 'http://localhost');
 
@@ -25,6 +28,8 @@ const listPartTypes = async (options?: {
   if (options?.search) {
     url.searchParams.append('search', options.search);
   }
+
+  appendTagListParams(url, options);
 
   const partTypesResponse = await fetchService(url.pathname + url.search);
   return await partTypesResponse.json();

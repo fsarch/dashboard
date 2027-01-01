@@ -13,8 +13,12 @@ export async function loadMaterialsAction(options?: {
   skip?: number;
   take?: number;
   search?: string;
+  tags?: Array<string>;
 }): Promise<TPaginationResult<MaterialWithUrl>> {
-  const materialsResult = await materialService.listMaterials(options);
+  const materialsResult = await materialService.listMaterials({
+    ...options,
+    includeTags: true,
+  });
 
   const materialsWithUrls = await Promise.all(
     materialsResult.data.map(async (material) => ({

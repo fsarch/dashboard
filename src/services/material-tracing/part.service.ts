@@ -2,6 +2,7 @@ import type { TMaterial } from '@/services/material-tracing/material.type';
 import type { TPaginationResult } from '@/services/material-tracing/pagination.type';
 import type { TPart } from '@/services/material-tracing/part.type';
 import type { TShortCode } from '@/services/material-tracing/short-code.type';
+import { appendTagListParams } from '@/services/material-tracing/tag.utils';
 import { fetchService } from '@/utils/fetchService';
 
 const listParts = async (options?: {
@@ -11,6 +12,8 @@ const listParts = async (options?: {
   search?: string;
   name?: string;
   partTypeId?: string;
+  tags?: Array<string>;
+  includeTags?: boolean;
 }): Promise<TPaginationResult<TPart>> => {
   const url = new URL('/v1/parts', 'http://localhost'); // Base URL will be replaced by fetchService
 
@@ -29,6 +32,8 @@ const listParts = async (options?: {
   if (options?.search) {
     url.searchParams.append('search', options.search);
   }
+
+  appendTagListParams(url, options);
 
   if (options?.name) {
     url.searchParams.append('name', options.name);

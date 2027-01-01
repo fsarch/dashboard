@@ -1,3 +1,4 @@
+import type { TResourceTag } from '@/services/material-tracing/tag.type';
 export type TMaterial = {
   id: string;
   name: string;
@@ -7,4 +8,6 @@ export type TMaterial = {
   checkoutTime?: string;
   hint?: string;
   archiveTime?: string;
+  /** only present when listed with `includeTags` */
+  tags?: Array<TResourceTag>;
 };

@@ -1,4 +1,5 @@
 import type { TShortCode } from '@/services/material-tracing/short-code.type';
+import { appendTagListParams } from '@/services/material-tracing/tag.utils';
 import { fetchService } from '@/utils/fetchService';
 import type { TPaginationResult } from './pagination.type';
 
@@ -6,6 +7,8 @@ const listShortCodes = async (options?: {
   skip?: number;
   take?: number;
   search?: string;
+  tags?: Array<string>;
+  includeTags?: boolean;
 }): Promise<TPaginationResult<TShortCode>> => {
   const url = new URL('/v1/short-codes', 'http://localhost');
 
@@ -20,6 +23,8 @@ const listShortCodes = async (options?: {
   if (options?.search) {
     url.searchParams.append('search', options.search);
   }
+
+  appendTagListParams(url, options);
 
   const shortCodesResponse = await fetchService(url.pathname + url.search);
   return await shortCodesResponse.json();

@@ -1,6 +1,7 @@
 'use client';
 
 import type React from 'react';
+import TagBadges from '@/components/apps/material-tracing/tag/TagBadges.component';
 import LinkListItem from '@/components/universals/list/LinkListItem';
 import List from '@/components/universals/list/List';
 import PaginationFetcherComponent from '@/components/universals/pagination/PaginationFetcher.component';
@@ -20,8 +21,10 @@ type MaterialsListProps = {
     skip: number;
     take: number;
     search?: string;
+    tags?: Array<string>;
   }) => Promise<TPaginationResult<MaterialWithUrl>>;
   search?: string;
+  tags?: Array<string>;
 };
 
 const MaterialsList: React.FunctionComponent<MaterialsListProps> = ({
@@ -30,6 +33,7 @@ const MaterialsList: React.FunctionComponent<MaterialsListProps> = ({
   initialTotalItems,
   fetchMaterials,
   search,
+  tags,
 }) => {
   const initialData: PaginationResultType<MaterialWithUrl> = {
     items: initialMaterials,
@@ -45,6 +49,7 @@ const MaterialsList: React.FunctionComponent<MaterialsListProps> = ({
     skip: number;
     take: number;
     search?: string;
+    tags?: Array<string>;
   }): Promise<PaginationResultType<MaterialWithUrl>> => {
     const result = await fetchMaterials(options);
 
@@ -59,14 +64,18 @@ const MaterialsList: React.FunctionComponent<MaterialsListProps> = ({
       className={className}
       initialData={initialData}
       getData={getData}
-      query={{ search }}
-      resetDependencies={[search]}
+      query={{ search, tags }}
+      resetDependencies={[search, tags?.join('|')]}
       loadingText="Loading materials..."
     >
       {(data) => (
         <List>
           {data.items.map((material) => (
-            <LinkListItem key={material.id} href={material.url}>
+            <LinkListItem
+              key={material.id}
+              href={material.url}
+              right={<TagBadges tags={material.tags} />}
+            >
               {material.name}
             </LinkListItem>
           ))}
