@@ -4,6 +4,7 @@
   @include apply-custom-padding('list-item');
 
   display: flex;
+  align-items: center;
   gap: 8px;
 
   &:hover {
