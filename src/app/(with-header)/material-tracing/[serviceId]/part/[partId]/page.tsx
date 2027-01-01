@@ -10,10 +10,12 @@ import PartShortCodeDeleteForm from '@/components/apps/material-tracing/short-co
 import PartChildrenList from '@/components/apps/material-tracing/short-code/part/part-children/PartChildrenList.component';
 import PartMaterialList from '@/components/apps/material-tracing/short-code/part/part-material/PartMaterialList.component';
 import ShortCodeLinkedCard from '@/components/apps/material-tracing/short-code/ShortCodeLinkedCard.component';
+import ResourceTags from '@/components/apps/material-tracing/tag/ResourceTags.component';
 import { DefaultPage } from '@/components/universals/page/DefaultPage.component';
 import Section from '@/components/universals/section/Section';
 import { partService } from '@/services/material-tracing/part.service';
 import { partTypeService } from '@/services/material-tracing/part-type.service';
+import { ETagResourceType } from '@/services/material-tracing/tag.type';
 import { createAutomaticMetadata } from '@/utils/createAutomaticMetadata';
 import { getServiceLocalUrl } from '@/utils/getServiceLocalUrl';
 
@@ -82,6 +84,11 @@ export default async function Home({
       <Section name="Parts">
         <PartChildrenList partId={part.id} />
       </Section>
+      <ResourceTags
+        resourceType={ETagResourceType.PART}
+        resourcePath={`/v1/parts/${part.id}`}
+        revalidatePath={`/part/${part.id}`}
+      />
       <Actions type="part" basePath={`/v1/parts/${part.id}`} />
       <PartRemove
         partId={part.id}

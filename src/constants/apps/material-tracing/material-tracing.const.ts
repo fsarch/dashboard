@@ -139,6 +139,11 @@ export const MaterialTracingAppDefinition: AppDefinitionType = {
           path: '/short-code',
           icon: 'qrcode',
         },
+        {
+          name: 'Tags',
+          path: '/tag',
+          icon: 'tags',
+        },
       ],
     },
   ],

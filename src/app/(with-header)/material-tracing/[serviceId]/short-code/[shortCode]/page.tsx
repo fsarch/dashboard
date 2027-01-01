@@ -5,12 +5,14 @@ import MaterialShortCodeInfoComponent from '@/components/apps/material-tracing/s
 import PartShortCodeInfoComponent from '@/components/apps/material-tracing/short-code/part/PartShortCodeInfo.component';
 import ShortCodeCopyButton from '@/components/apps/material-tracing/short-code/ShortCodeCopyButton.component';
 import ShortCodeUpdateForm from '@/components/apps/material-tracing/short-code/ShortCodeUpdateForm.component';
+import ResourceTags from '@/components/apps/material-tracing/tag/ResourceTags.component';
 import { DefaultPage } from '@/components/universals/page/DefaultPage.component';
 import QrCodeDownloadButton from '@/components/universals/qr-code/QRCodeDownloadButton.component';
 import { QRCodeType } from '@/components/universals/qr-code/QRCodeType.enum';
 import Section from '@/components/universals/section/Section';
 import { shortCodeService } from '@/services/material-tracing/short-code.service';
 import { EShortCodeType } from '@/services/material-tracing/short-code.type';
+import { ETagResourceType } from '@/services/material-tracing/tag.type';
 import { createAutomaticMetadata } from '@/utils/createAutomaticMetadata';
 import styles from './page.module.scss';
 
@@ -80,6 +82,11 @@ export default async function Home({
           <PartShortCodeInfoComponent code={shortCodeCode} />
         ) : null}
       </Section>
+      <ResourceTags
+        resourceType={ETagResourceType.SHORT_CODE}
+        resourcePath={`/v1/short-codes/${shortCode.code}`}
+        revalidatePath={`/short-code/${shortCodeCode}`}
+      />
       <Actions
         type="short_code"
         basePath={`/v1/short-codes/${shortCode.code}`}

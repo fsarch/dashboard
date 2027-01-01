@@ -7,12 +7,14 @@ import MaterialUpdateForm from '@/components/apps/material-tracing/material/Mate
 import MaterialShortCodeConnectForm from '@/components/apps/material-tracing/short-code/material/MaterialShortCodeConnectForm.component';
 import MaterialShortCodeDeleteForm from '@/components/apps/material-tracing/short-code/material/MaterialShortCodeDeleteForm.component';
 import ShortCodeLinkedCard from '@/components/apps/material-tracing/short-code/ShortCodeLinkedCard.component';
+import ResourceTags from '@/components/apps/material-tracing/tag/ResourceTags.component';
 import GeneratedForm from '@/components/universals/forms/generated/GeneratedForm.component';
 import { DefaultPage } from '@/components/universals/page/DefaultPage.component';
 import Section from '@/components/universals/section/Section';
 import { manufacturerService } from '@/services/material-tracing/manufacturer.service';
 import { materialService } from '@/services/material-tracing/material.service';
 import { materialTypeService } from '@/services/material-tracing/material-type.service';
+import { ETagResourceType } from '@/services/material-tracing/tag.type';
 import { createAutomaticMetadata } from '@/utils/createAutomaticMetadata';
 import { datetimeUtils } from '@/utils/datetime.utils';
 import { getServiceLocalUrl } from '@/utils/getServiceLocalUrl';
@@ -63,6 +65,11 @@ export default async function Home(props: {
           </div>
         )}
       </Section>
+      <ResourceTags
+        resourceType={ETagResourceType.MATERIAL}
+        resourcePath={`/v1/materials/${material.id}`}
+        revalidatePath={`/material/${material.id}`}
+      />
       <Actions type="material" basePath={`/v1/materials/${material.id}`} />
       <Section name="Material ausbuchen">
         {material.checkoutTime ? (
