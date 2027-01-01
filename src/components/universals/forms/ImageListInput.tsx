@@ -2,6 +2,7 @@
 
 import { useField } from 'formik';
 import type React from 'react';
+import { useEffect, useState } from 'react';
 import { ImageInput } from '@/components/universals/forms/ImageInput';
 import TileListItem from '@/components/universals/tile-list/TileListItem';
 import styles from './ImageListInput.module.scss';
@@ -25,14 +26,29 @@ export const ImageListInput: React.FunctionComponent<ImageInputProps> = ({
 }) => {
   const [field, meta, helpers] = useField(name);
 
-  const hasValue = !!(field.value?.imageUrl || field.value?.$blob);
-  console.log('field', hasValue);
+  const blob: File | undefined = field.value?.$blob;
+  const [blobUrl, setBlobUrl] = useState<string>();
+
+  useEffect(() => {
+    if (!blob) {
+      setBlobUrl(undefined);
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    setBlobUrl(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
+
+  const previewUrl = blobUrl ?? field.value?.imageUrl;
+  const hasValue = !!(field.value?.imageUrl || blob);
 
   return (
     <div className={styles.root}>
       <TileListItem
         name={hasValue ? '' : 'Upload Image'}
-        backgroundImage={field.value?.imageUrl}
+        backgroundImage={previewUrl}
         icon={hasValue ? undefined : 'upload'}
       ></TileListItem>
       <ImageInput

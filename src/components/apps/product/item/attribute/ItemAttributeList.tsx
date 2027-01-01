@@ -72,7 +72,11 @@ const ItemAttributeList: React.FunctionComponent<
       // default values
       if (value.attribute.attributeTypeId === AttributeType.IMAGE) {
         if (!value.value) {
-          value.value = [] as any;
+          // Must be an object (not an array): the form stores the image list
+          // in `.value`, and a property on an array is lost on serialization.
+          value.value = {
+            value: [] as any,
+          } as any;
         }
       }
       if (value.attribute.attributeTypeId === AttributeType.LIST) {
