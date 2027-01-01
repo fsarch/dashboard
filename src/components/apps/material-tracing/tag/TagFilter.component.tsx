@@ -3,7 +3,9 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type React from 'react';
 import { useCallback, useMemo, useState } from 'react';
-import Badge from '@/components/universals/badge/badge.component';
+import TagChip, {
+  TagChipList,
+} from '@/components/apps/material-tracing/tag/TagChip.component';
 import Button from '@/components/universals/forms/Button';
 import inputStyles from '@/components/universals/forms/Input.module.scss';
 import {
@@ -98,33 +100,24 @@ const TagFilter: React.FunctionComponent<TagFilterProps> = ({ tags }) => {
         </Button>
       </div>
       {activeEntries.length ? (
-        <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
+        <TagChipList>
           {activeEntries.map((entry) => {
             const { tagId, value: entryValue } = parseTagFilterEntry(entry);
             const name = tags.find((tag) => tag.id === tagId)?.name ?? tagId;
 
             return (
-              <Badge key={entry}>
-                {entryValue ? `${name}: ${entryValue}` : name}{' '}
-                <button
-                  type="button"
-                  aria-label={`Filter ${name} entfernen`}
-                  onClick={() =>
-                    updateEntries(activeEntries.filter((e) => e !== entry))
-                  }
-                  style={{
-                    background: 'none',
-                    border: 0,
-                    color: 'inherit',
-                    cursor: 'pointer',
-                  }}
-                >
-                  ×
-                </button>
-              </Badge>
+              <TagChip
+                key={entry}
+                name={name}
+                value={entryValue}
+                removeLabel={`Filter ${name} entfernen`}
+                onRemove={() =>
+                  updateEntries(activeEntries.filter((e) => e !== entry))
+                }
+              />
             );
           })}
-        </div>
+        </TagChipList>
       ) : null}
     </div>
   );

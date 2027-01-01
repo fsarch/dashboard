@@ -1,0 +1,57 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  max-width: 100%;
+  padding: 0.15rem 0.65rem;
+
+  font-size: 0.85rem;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.value {
+  opacity: 0.8;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: -0.35rem;
+  padding: 0;
+
+  font-size: 0.95rem;
+  line-height: 1;
+  color: inherit;
+
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0.7;
+
+  &:hover {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

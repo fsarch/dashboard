@@ -1,9 +1,6 @@
 import type React from 'react';
-import ResourceTagDetachButton from '@/components/apps/material-tracing/tag/ResourceTagDetachButton.component';
+import ResourceTagChips from '@/components/apps/material-tracing/tag/ResourceTagChips.component';
 import GeneratedForm from '@/components/universals/forms/generated/GeneratedForm.component';
-import List from '@/components/universals/list/List';
-import ListItem from '@/components/universals/list/ListItem';
-import ListItemActionList from '@/components/universals/list/ListItemActionList';
 import Section from '@/components/universals/section/Section';
 import { RESOURCE_TAG_ATTACH_FORM } from '@/services/material-tracing/tag.forms';
 import { tagService } from '@/services/material-tracing/tag.service';
@@ -26,29 +23,17 @@ const ResourceTags: React.FunctionComponent<ResourceTagsProps> = async ({
 
   return (
     <Section name="Tags">
-      {resourceTags.length ? (
-        <List>
-          {resourceTags.map((resourceTag) => (
-            <ListItem
-              key={resourceTag.id}
-              right={
-                <ListItemActionList>
-                  <ResourceTagDetachButton
-                    resourcePath={resourcePath}
-                    resourceTagId={resourceTag.id}
-                    revalidatePath={revalidatePath}
-                  />
-                </ListItemActionList>
-              }
-            >
-              {resourceTag.name}
-              {resourceTag.value ? `: ${resourceTag.value}` : ''}
-            </ListItem>
-          ))}
-        </List>
-      ) : (
-        <div>Keine Tags zugewiesen.</div>
-      )}
+      <div style={{ marginBottom: '1rem' }}>
+        {resourceTags.length ? (
+          <ResourceTagChips
+            resourceTags={resourceTags}
+            resourcePath={resourcePath}
+            revalidatePath={revalidatePath}
+          />
+        ) : (
+          <div>Keine Tags zugewiesen.</div>
+        )}
+      </div>
       <GeneratedForm
         definition={RESOURCE_TAG_ATTACH_FORM}
         args={{ resourcePath, resourceType }}
