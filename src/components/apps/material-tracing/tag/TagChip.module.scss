@@ -55,3 +55,38 @@
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+
+.selectable {
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.active {
+  color: #000000;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: #ffffff;
+}
+
+.valueInput {
+  width: 7rem;
+  padding: 0 0.4rem;
+
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #000000;
+
+  background-color: rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 999px;
+  outline: none;
+
+  &:focus {
+    border-color: rgba(0, 0, 0, 0.6);
+  }
+}

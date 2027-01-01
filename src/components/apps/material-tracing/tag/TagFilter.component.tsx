@@ -1,13 +1,11 @@
 'use client';
 
+import clsx from 'clsx';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type React from 'react';
-import { useCallback, useMemo, useState } from 'react';
-import TagChip, {
-  TagChipList,
-} from '@/components/apps/material-tracing/tag/TagChip.component';
-import Button from '@/components/universals/forms/Button';
-import inputStyles from '@/components/universals/forms/Input.module.scss';
+import { type KeyboardEvent, useCallback, useMemo } from 'react';
+import { TagChipList } from '@/components/apps/material-tracing/tag/TagChip.component';
+import styles from '@/components/apps/material-tracing/tag/TagChip.module.scss';
 import {
   buildTagFilterEntry,
   parseTagFilterEntry,
@@ -20,20 +18,30 @@ type TagFilterProps = {
 };
 
 /**
- * Tag filter of a list page. Keeps the filter in the repeatable `tags` query
- * parameter (`<tagId>` or `<tagId>:<value>`, AND semantics).
+ * Tag filter of a list page: every tag is a chip, a click toggles it. An
+ * active tag can be narrowed to a value inside its chip. Keeps the filter in
+ * the repeatable `tags` query parameter (`<tagId>` or `<tagId>:<value>`, AND
+ * semantics).
  */
 const TagFilter: React.FunctionComponent<TagFilterProps> = ({ tags }) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [selectedTagId, setSelectedTagId] = useState('');
-  const [value, setValue] = useState('');
-
   const activeEntries = useMemo(
     () => toTagFilterList(searchParams.getAll('tags')),
     [searchParams],
+  );
+
+  const activeByTagId = useMemo(
+    () =>
+      new Map(
+        activeEntries.map((entry) => {
+          const { tagId, value } = parseTagFilterEntry(entry);
+          return [tagId, { entry, value }] as const;
+        }),
+      ),
+    [activeEntries],
   );
 
   const updateEntries = useCallback(
@@ -50,75 +58,107 @@ const TagFilter: React.FunctionComponent<TagFilterProps> = ({ tags }) => {
     [pathname, router, searchParams],
   );
 
-  const handleAdd = useCallback(() => {
-    if (!selectedTagId) {
-      return;
-    }
+  const handleToggle = useCallback(
+    (tagId: string) => {
+      const active = activeByTagId.get(tagId);
+      updateEntries(
+        active
+          ? activeEntries.filter((entry) => entry !== active.entry)
+          : [...activeEntries, buildTagFilterEntry(tagId)],
+      );
+    },
+    [activeByTagId, activeEntries, updateEntries],
+  );
 
-    const entry = buildTagFilterEntry(selectedTagId, value.trim());
-    if (!activeEntries.includes(entry)) {
-      updateEntries([...activeEntries, entry]);
-    }
+  const handleValueCommit = useCallback(
+    (tagId: string, rawValue: string) => {
+      const active = activeByTagId.get(tagId);
+      const value = rawValue.trim();
+      if (!active || (active.value ?? '') === value) {
+        return;
+      }
 
-    setSelectedTagId('');
-    setValue('');
-  }, [activeEntries, selectedTagId, updateEntries, value]);
+      updateEntries(
+        activeEntries.map((entry) =>
+          entry === active.entry ? buildTagFilterEntry(tagId, value) : entry,
+        ),
+      );
+    },
+    [activeByTagId, activeEntries, updateEntries],
+  );
 
-  if (!tags.length && !activeEntries.length) {
+  const handleValueKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLInputElement>, tagId: string) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        handleValueCommit(tagId, event.currentTarget.value);
+      }
+    },
+    [handleValueCommit],
+  );
+
+  // active filters of tags that are not in the list (e.g. deleted)
+  const unknownActive = activeEntries
+    .map((entry) => parseTagFilterEntry(entry).tagId)
+    .filter((tagId) => !tags.some((tag) => tag.id === tagId));
+
+  if (!tags.length && !unknownActive.length) {
     return null;
   }
 
   return (
-    <div
-      style={{ display: 'grid', gap: '0.5rem', margin: '0.75rem 0' }}
-      data-testid="tag-filter"
-    >
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <select
-          className={inputStyles.root}
-          aria-label="Nach Tag filtern"
-          value={selectedTagId}
-          onChange={(event) => setSelectedTagId(event.target.value)}
-        >
-          <option value="">Tag wählen...</option>
-          {tags.map((tag) => (
-            <option key={tag.id} value={tag.id}>
-              {tag.name}
-            </option>
-          ))}
-        </select>
-        <input
-          className={inputStyles.root}
-          type="text"
-          placeholder="Wert (optional)"
-          aria-label="Tag-Wert"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-        />
-        <Button type="button" onClick={handleAdd} disabled={!selectedTagId}>
-          Filter hinzufügen
-        </Button>
-      </div>
-      {activeEntries.length ? (
-        <TagChipList>
-          {activeEntries.map((entry) => {
-            const { tagId, value: entryValue } = parseTagFilterEntry(entry);
-            const name = tags.find((tag) => tag.id === tagId)?.name ?? tagId;
+    <div style={{ margin: '0.75rem 0' }} data-testid="tag-filter">
+      <TagChipList>
+        {[...tags, ...unknownActive.map((id) => ({ id, name: id }))].map(
+          (tag) => {
+            const active = activeByTagId.get(tag.id);
+
+            if (!active) {
+              return (
+                <button
+                  key={tag.id}
+                  type="button"
+                  className={clsx(styles.root, styles.selectable)}
+                  aria-pressed={false}
+                  onClick={() => handleToggle(tag.id)}
+                >
+                  <span className={styles.name}>{tag.name}</span>
+                </button>
+              );
+            }
 
             return (
-              <TagChip
-                key={entry}
-                name={name}
-                value={entryValue}
-                removeLabel={`Filter ${name} entfernen`}
-                onRemove={() =>
-                  updateEntries(activeEntries.filter((e) => e !== entry))
-                }
-              />
+              <span
+                key={tag.id}
+                className={clsx(styles.root, styles.active)}
+                data-active="true"
+              >
+                <span className={styles.name}>{tag.name}</span>
+                <input
+                  key={active.entry}
+                  className={styles.valueInput}
+                  type="text"
+                  placeholder="Wert"
+                  aria-label={`Wert für ${tag.name}`}
+                  defaultValue={active.value ?? ''}
+                  onBlur={(event) =>
+                    handleValueCommit(tag.id, event.currentTarget.value)
+                  }
+                  onKeyDown={(event) => handleValueKeyDown(event, tag.id)}
+                />
+                <button
+                  type="button"
+                  className={styles.action}
+                  aria-label={`Filter ${tag.name} entfernen`}
+                  onClick={() => handleToggle(tag.id)}
+                >
+                  ×
+                </button>
+              </span>
             );
-          })}
-        </TagChipList>
-      ) : null}
+          },
+        )}
+      </TagChipList>
     </div>
   );
 };
